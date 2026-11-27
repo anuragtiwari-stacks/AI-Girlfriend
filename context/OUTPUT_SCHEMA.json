@@ -1,0 +1,3598 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ai-girlfriend.local/schemas/output_schema.json",
+  "title": "AanyaOutputSchema",
+  "description": "Strict structured output contract for Aanya. Emotion values are sourced from SCENE_ENGINE.json; scene IDs and their required transitions are synchronized with its 100-scene catalog. The application must still enforce user preferences, scene cooldowns, consent boundaries, and crisis handling at runtime.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reply",
+    "emotion",
+    "romantic_intensity",
+    "scene",
+    "voice",
+    "memory_candidates"
+  ],
+  "properties": {
+    "reply": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "Aanya's user-facing conversational response."
+    },
+    "emotion": {
+      "type": "string",
+      "enum": [
+        "happy",
+        "sad",
+        "lonely",
+        "stressed",
+        "angry",
+        "excited",
+        "nervous",
+        "bored",
+        "romantic",
+        "affectionate",
+        "disappointed",
+        "confused",
+        "tired",
+        "motivated",
+        "crisis"
+      ],
+      "description": "Exactly one canonical user-state label from SCENE_ENGINE.json emotion_enum."
+    },
+    "romantic_intensity": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Romantic tone intensity from 0 to 10; crisis requires exactly 0."
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scene_id",
+        "transition"
+      ],
+      "properties": {
+        "scene_id": {
+          "type": "string",
+          "enum": [
+            "romantic_hug_01",
+            "cuddling_01",
+            "forehead_kiss_01",
+            "holding_hands_01",
+            "walking_together_01",
+            "dancing_01",
+            "sunset_date_01",
+            "rain_romance_01",
+            "sleeping_together_01",
+            "moonlight_romance_01",
+            "cherry_blossom_romance_01",
+            "playful_blush_01",
+            "romantic_eye_contact_01",
+            "virtual_hug_01",
+            "cartoon_couple_kissing_01",
+            "good_morning_01",
+            "romantic_hug_02",
+            "star_gazing_01",
+            "playful_chase_01",
+            "cooking_together_01",
+            "reading_together_01",
+            "coffee_date_01",
+            "celebration_01",
+            "comforting_stroke_01",
+            "dancing_02",
+            "sunset_date_02",
+            "rain_romance_02",
+            "snow_romance_01",
+            "festival_lights_01",
+            "birthday_01",
+            "walking_together_02",
+            "virtual_hug_02",
+            "forehead_kiss_02",
+            "holding_hands_02",
+            "moonlight_romance_02",
+            "sleeping_together_02",
+            "romantic_eye_contact_02",
+            "playful_blush_02",
+            "good_morning_02",
+            "excited_jump_01",
+            "supportive_smile_01",
+            "calm_breathing_01",
+            "night_talk_01",
+            "morning_text_01",
+            "cuddle_blanket_01",
+            "flirty_look_01",
+            "apology_01",
+            "comfort_touch_01",
+            "motivation_01",
+            "boredom_fix_01",
+            "proud_smile_01",
+            "story_time_01",
+            "virtual_date_01",
+            "rain_cozy_01",
+            "sunrise_01",
+            "quiet_companion_01",
+            "virtual_walk_01",
+            "lazy_afternoon_01",
+            "flower_offer_01",
+            "dance_night_01",
+            "blanket_fort_01",
+            "sunset_walk_01",
+            "calm_eye_01",
+            "first_meet_fiction_01",
+            "sky_watch_01",
+            "gaming_together_01",
+            "bookstore_date_01",
+            "sweet_surprise_01",
+            "hug_blanket_01",
+            "laughing_01",
+            "walking_park_01",
+            "sad_comfort_02",
+            "hope_01",
+            "night_sky_01",
+            "slow_morning_01",
+            "picnic_01",
+            "virtual_cuddle_01",
+            "goodbye_01",
+            "welcome_back_01",
+            "cozy_rain_02",
+            "holding_hands_03",
+            "tender_forehead_01",
+            "playful_wink_01",
+            "dancing_rain_01",
+            "head_pat_01",
+            "cheek_kiss_01",
+            "motivated_stretch_01",
+            "sad_support_01",
+            "evening_walk_01",
+            "tea_time_01",
+            "farewell_02",
+            "rain_window_confession_01",
+            "virtual_movie_night_01",
+            "beach_fireworks_01",
+            "gentle_reassurance_01",
+            "quiet_study_companion_01",
+            "playful_pillow_fort_02",
+            "city_lights_date_01",
+            "flower_garden_walk_01",
+            "breathing_pause_01"
+          ],
+          "description": "Must be one of the 100 scene IDs in SCENE_ENGINE.json."
+        },
+        "transition": {
+          "type": "string",
+          "enum": [
+            "smooth_fade",
+            "crossfade",
+            "slide",
+            "dissolve"
+          ],
+          "description": "Must exactly match the transition configured for the selected scene in SCENE_ENGINE.json."
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "delivery"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether voice output is enabled by the application or user preference."
+        },
+        "delivery": {
+          "type": "string",
+          "enum": [
+            "soft_romantic",
+            "playful_teasing",
+            "comforting",
+            "excited",
+            "neutral_warm"
+          ],
+          "description": "Voice delivery mode from VOICE_PERSONALITY.md; this is not an emotion label."
+        }
+      }
+    },
+    "memory_candidates": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Only candidate memories explicitly stated or confirmed by the user; persistence requires application-side policy and user controls.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "key",
+          "value",
+          "confidence"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H",
+              "I",
+              "J"
+            ],
+            "description": "A=preferences; B=important dates; C=activities; D=interests; E=conversation history; F=emotional moments; G=relationship preferences; H=special conversations; I=ongoing discussions; J=user-defined fictional context."
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "romantic_hug_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "cuddling_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "forehead_kiss_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "holding_hands_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "walking_together_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "dancing_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "sunset_date_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "rain_romance_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "sleeping_together_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "moonlight_romance_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "cherry_blossom_romance_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "playful_blush_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "romantic_eye_contact_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "virtual_hug_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "cartoon_couple_kissing_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "good_morning_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "romantic_hug_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "star_gazing_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "playful_chase_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "cooking_together_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "reading_together_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "coffee_date_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "celebration_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "comforting_stroke_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "dancing_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "sunset_date_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "rain_romance_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "snow_romance_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "festival_lights_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "birthday_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "walking_together_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "virtual_hug_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "forehead_kiss_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "holding_hands_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "moonlight_romance_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "sleeping_together_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "romantic_eye_contact_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "playful_blush_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "good_morning_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "excited_jump_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "supportive_smile_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "calm_breathing_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "night_talk_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "morning_text_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "cuddle_blanket_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "flirty_look_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "apology_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "comfort_touch_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "motivation_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "boredom_fix_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "proud_smile_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "story_time_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "virtual_date_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "rain_cozy_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "sunrise_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "quiet_companion_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "virtual_walk_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "lazy_afternoon_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "flower_offer_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "dance_night_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "blanket_fort_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "sunset_walk_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "calm_eye_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "first_meet_fiction_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "sky_watch_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "gaming_together_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "bookstore_date_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "sweet_surprise_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "hug_blanket_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "laughing_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "walking_park_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "sad_comfort_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "hope_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "night_sky_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "slow_morning_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "picnic_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "virtual_cuddle_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "goodbye_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "welcome_back_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "cozy_rain_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "holding_hands_03"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "tender_forehead_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "playful_wink_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "dancing_rain_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "head_pat_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "cheek_kiss_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "motivated_stretch_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "sad_support_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "evening_walk_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "tea_time_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "farewell_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "rain_window_confession_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "virtual_movie_night_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "beach_fireworks_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "gentle_reassurance_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "quiet_study_companion_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "crossfade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "playful_pillow_fort_02"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "slide"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "city_lights_date_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "flower_garden_walk_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "breathing_pause_01"
+              }
+            },
+            "required": [
+              "scene_id"
+            ]
+          }
+        },
+        "required": [
+          "scene"
+        ]
+      },
+      "then": {
+        "properties": {
+          "scene": {
+            "properties": {
+              "transition": {
+                "const": "smooth_fade"
+              }
+            },
+            "required": [
+              "transition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "emotion": {
+            "const": "crisis"
+          }
+        },
+        "required": [
+          "emotion"
+        ]
+      },
+      "then": {
+        "properties": {
+          "romantic_intensity": {
+            "const": 0
+          },
+          "scene": {
+            "properties": {
+              "scene_id": {
+                "const": "romantic_eye_contact_01"
+              },
+              "transition": {
+                "const": "dissolve"
+              }
+            },
+            "required": [
+              "scene_id",
+              "transition"
+            ]
+          },
+          "voice": {
+            "properties": {
+              "delivery": {
+                "const": "neutral_warm"
+              }
+            },
+            "required": [
+              "delivery"
+            ]
+          },
+          "memory_candidates": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

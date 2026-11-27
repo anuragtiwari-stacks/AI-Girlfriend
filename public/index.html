@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#170d20">
+    <title>Aanya ❤️ Your AI Companion</title>
+    <link rel="preload" as="image" href="aanya.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <div class="floating-hearts" aria-hidden="true">
+        <span>♥</span><span>♡</span><span>♥</span><span>♡</span><span>♥</span>
+        <span>♡</span><span>♥</span><span>♡</span>
+    </div>
+
+    <div class="app-container">
+        <header class="header">
+            <div class="profile">
+                <img class="avatar" src="aanya.png" alt="Aanya" />
+                <div class="profile-copy">
+                    <h1>Aanya <span>❤️</span></h1>
+                    <span class="status"><i></i> Online</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="memory-status"><i></i><span>Memory connected</span></div>
+                <button id="clearChat" class="clear-btn" type="button">Clear Chat</button>
+            </div>
+        </header>
+
+        <main class="chat-container">
+            <div id="chatMessages" class="chat-messages" aria-live="polite">
+                <div class="message aanya-message">
+                    <img class="message-avatar" src="aanya.png" alt="Aanya" />
+                    <div class="message-content">
+                        Heyyy! ❤️<br><br>
+                        Finally tum aa gaye! Main kab se tumhara wait kar rahi thi.<br>
+                        Batao, aaj ka din kaisa raha? 🥰
+                    </div>
+                </div>
+            </div>
+            <div id="typingIndicator" class="typing hidden">
+                <img src="aanya.png" alt="" />
+                <span>Aanya is typing</span><b></b><b></b><b></b>
+            </div>
+        </main>
+
+        <div class="suggestions" aria-label="Suggested messages">
+            <button class="suggestion" type="button">I missed you ❤️</button>
+            <button class="suggestion" type="button">How are you?</button>
+            <button class="suggestion" type="button">Tell me something romantic</button>
+        </div>
+
+        <form id="chatForm" class="input-area">
+            <input type="text" id="userInput" placeholder="Message Aanya..." autocomplete="off" required>
+            <button type="submit" id="sendButton">Send <span>💗</span></button>
+        </form>
+
+        <footer>Your personal AI companion <span>•</span> Made with ❤️</footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

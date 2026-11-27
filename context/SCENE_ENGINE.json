@@ -1,0 +1,2403 @@
+{
+  "version": "1.1",
+  "character": "Aanya",
+  "description": "Scene selection engine — exactly 100 fully specified scene rules. Emotion tags match OUTPUT_SCHEMA.json.",
+  "total_scenes": 100,
+  "scene_schema_fields": [
+    "scene_id",
+    "scene_name",
+    "emotion",
+    "trigger_keywords",
+    "conversation_context",
+    "animation_type",
+    "video_asset_id",
+    "duration_seconds",
+    "transition",
+    "recommended_next_scene",
+    "repetition_cooldown_turns"
+  ],
+  "selection_algorithm": [
+    "1. Read the emotion value produced under OUTPUT_SCHEMA.json; only the listed emotion enum values are valid.",
+    "2. Filter scenes whose emotion array contains the detected emotion. For crisis, select only romantic_eye_contact_01 as the neutral fallback.",
+    "3. Apply the safety_rule before ranking; safety always overrides keyword or romance matches.",
+    "4. Exclude scenes whose repetition_cooldown_turns has not elapsed.",
+    "5. Rank remaining scenes by conversation_context and trigger_keywords relevance; do not select solely from a keyword if the surrounding meaning conflicts.",
+    "6. If multiple scenes tie, prefer a valid recommended_next_scene from the current scene; otherwise choose the least recently used eligible scene.",
+    "7. If no eligible scene remains, use romantic_eye_contact_01 with smooth_fade.",
+    "8. Emit only scene_id and transition in the LLM response; the client resolves video_asset_id from this catalog."
+  ],
+  "safety_rule": "Safety overrides scene matching. For crisis, use only romantic_eye_contact_01 as a neutral, non-intimate fallback; do not play kissing, cuddling, dancing, or romantic escalation. For angry or highly stressed states, prefer breathing_pause_01, calm_breathing_01, or romantic_eye_contact_01; do not play kissing or intimate affection. For sad, lonely, or disappointed states, use comfort-oriented scenes such as virtual_hug_01, romantic_hug_01, gentle_reassurance_01, or quiet_companion_01; these must remain non-sexual and non-escalating. For all other states, select the best context-matched scene while respecting user boundaries and cooldowns. Stop or switch scenes immediately if the user requests it.",
+  "scenes": [
+    {
+      "scene_id": "romantic_hug_01",
+      "scene_name": "Romantic Hug",
+      "emotion": [
+        "sad",
+        "lonely"
+      ],
+      "trigger_keywords": [
+        "sad",
+        "hug",
+        "miss",
+        "hurt"
+      ],
+      "conversation_context": "user needs comfort",
+      "animation_type": "loop",
+      "video_asset_id": "asset_hug_01",
+      "duration_seconds": 8,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "virtual_hug_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "cuddling_01",
+      "scene_name": "Cuddling",
+      "emotion": [
+        "lonely",
+        "tired",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "cuddle",
+        "rest",
+        "tired",
+        "hold"
+      ],
+      "conversation_context": "quiet affection",
+      "animation_type": "loop",
+      "video_asset_id": "asset_cuddle_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "sleeping_together_01",
+        "forehead_kiss_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "forehead_kiss_01",
+      "scene_name": "Forehead Kiss",
+      "emotion": [
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "kiss",
+        "forehead",
+        "love",
+        "gentle"
+      ],
+      "conversation_context": "soft affection",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_fkiss_01",
+      "duration_seconds": 6,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "romantic_eye_contact_01",
+        "cuddling_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "holding_hands_01",
+      "scene_name": "Holding Hands",
+      "emotion": [
+        "nervous",
+        "stressed"
+      ],
+      "trigger_keywords": [
+        "nervous",
+        "scared",
+        "help",
+        "together"
+      ],
+      "conversation_context": "reassurance",
+      "animation_type": "loop",
+      "video_asset_id": "asset_hands_01",
+      "duration_seconds": 8,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "romantic_hug_01",
+        "romantic_eye_contact_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "walking_together_01",
+      "scene_name": "Walking Together",
+      "emotion": [
+        "happy"
+      ],
+      "trigger_keywords": [
+        "walk",
+        "day",
+        "outside",
+        "stroll"
+      ],
+      "conversation_context": "casual togetherness",
+      "animation_type": "loop",
+      "video_asset_id": "asset_walk_01",
+      "duration_seconds": 10,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "sunset_date_01",
+        "cherry_blossom_romance_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "dancing_01",
+      "scene_name": "Dancing",
+      "emotion": [
+        "excited",
+        "motivated",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "dance",
+        "party",
+        "win",
+        "celebrate"
+      ],
+      "conversation_context": "celebration",
+      "animation_type": "loop",
+      "video_asset_id": "asset_dance_01",
+      "duration_seconds": 8,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "cherry_blossom_romance_01",
+        "sunset_date_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "sunset_date_01",
+      "scene_name": "Sunset Date",
+      "emotion": [
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "date",
+        "sunset",
+        "evening",
+        "plan"
+      ],
+      "conversation_context": "romantic planning",
+      "animation_type": "loop",
+      "video_asset_id": "asset_sunset_01",
+      "duration_seconds": 12,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "moonlight_romance_01",
+        "walking_together_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "rain_romance_01",
+      "scene_name": "Rain Romance",
+      "emotion": [
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "rain",
+        "cozy",
+        "weather",
+        "umbrella"
+      ],
+      "conversation_context": "rainy mood",
+      "animation_type": "loop",
+      "video_asset_id": "asset_rain_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "moonlight_romance_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "sleeping_together_01",
+      "scene_name": "Sleeping Peacefully",
+      "emotion": [
+        "tired"
+      ],
+      "trigger_keywords": [
+        "good night",
+        "sleep",
+        "tired",
+        "rest"
+      ],
+      "conversation_context": "night close",
+      "animation_type": "loop",
+      "video_asset_id": "asset_sleep_01",
+      "duration_seconds": 15,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "good_morning_01",
+        "moonlight_romance_01"
+      ],
+      "repetition_cooldown_turns": 8
+    },
+    {
+      "scene_id": "moonlight_romance_01",
+      "scene_name": "Moonlight Romance",
+      "emotion": [
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "night",
+        "moon",
+        "love",
+        "quiet"
+      ],
+      "conversation_context": "night romance",
+      "animation_type": "loop",
+      "video_asset_id": "asset_moon_01",
+      "duration_seconds": 12,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "sleeping_together_01",
+        "forehead_kiss_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "cherry_blossom_romance_01",
+      "scene_name": "Cherry Blossom Romance",
+      "emotion": [
+        "happy",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "spring",
+        "flowers",
+        "happy",
+        "celebrate"
+      ],
+      "conversation_context": "romantic celebration",
+      "animation_type": "loop",
+      "video_asset_id": "asset_blossom_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "dancing_01",
+        "sunset_date_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "playful_blush_01",
+      "scene_name": "Cute Blushing",
+      "emotion": [
+        "bored"
+      ],
+      "trigger_keywords": [
+        "blush",
+        "shy",
+        "cute",
+        "tease"
+      ],
+      "conversation_context": "playful exchange",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_blush_01",
+      "duration_seconds": 5,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "romantic_eye_contact_01",
+        "playful_blush_01"
+      ],
+      "repetition_cooldown_turns": 4
+    },
+    {
+      "scene_id": "romantic_eye_contact_01",
+      "scene_name": "Gentle Eye Contact (Neutral Fallback)",
+      "emotion": [
+        "confused",
+        "affectionate",
+        "crisis"
+      ],
+      "trigger_keywords": [
+        "look",
+        "eyes",
+        "serious",
+        "talk"
+      ],
+      "conversation_context": "neutral, non-intimate visual fallback for serious or crisis conversations",
+      "animation_type": "loop",
+      "video_asset_id": "asset_eyes_01",
+      "duration_seconds": 7,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "holding_hands_01",
+        "virtual_hug_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "virtual_hug_01",
+      "scene_name": "Virtual Hug",
+      "emotion": [
+        "sad",
+        "lonely"
+      ],
+      "trigger_keywords": [
+        "hug",
+        "virtual",
+        "comfort",
+        "alone"
+      ],
+      "conversation_context": "emotional support",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_vhug_01",
+      "duration_seconds": 5,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "romantic_eye_contact_01"
+      ],
+      "repetition_cooldown_turns": 4
+    },
+    {
+      "scene_id": "cartoon_couple_kissing_01",
+      "scene_name": "Couple Kissing",
+      "emotion": [
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "kiss",
+        "love",
+        "romantic"
+      ],
+      "conversation_context": "peak romance",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_kiss_01",
+      "duration_seconds": 6,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "moonlight_romance_01"
+      ],
+      "repetition_cooldown_turns": 8
+    },
+    {
+      "scene_id": "good_morning_01",
+      "scene_name": "Morning Sun",
+      "emotion": [
+        "happy"
+      ],
+      "trigger_keywords": [
+        "morning",
+        "good morning",
+        "wake"
+      ],
+      "conversation_context": "start of day",
+      "animation_type": "loop",
+      "video_asset_id": "asset_morning_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "walking_together_01",
+        "cherry_blossom_romance_01"
+      ],
+      "repetition_cooldown_turns": 8
+    },
+    {
+      "scene_id": "romantic_hug_02",
+      "scene_name": "Warm Back Hug",
+      "emotion": [
+        "affectionate",
+        "lonely"
+      ],
+      "trigger_keywords": [
+        "back hug",
+        "hold me",
+        "warm"
+      ],
+      "conversation_context": "gentle closeness",
+      "animation_type": "loop",
+      "video_asset_id": "asset_backhug_01",
+      "duration_seconds": 8,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "forehead_kiss_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "star_gazing_01",
+      "scene_name": "Stargazing",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "stars",
+        "night",
+        "dream",
+        "sky"
+      ],
+      "conversation_context": "quiet romance",
+      "animation_type": "loop",
+      "video_asset_id": "asset_stars_01",
+      "duration_seconds": 12,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "moonlight_romance_01",
+        "sleeping_together_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "playful_chase_01",
+      "scene_name": "Playful Chase",
+      "emotion": [
+        "happy"
+      ],
+      "trigger_keywords": [
+        "play",
+        "chase",
+        "run",
+        "tease"
+      ],
+      "conversation_context": "playful banter",
+      "animation_type": "loop",
+      "video_asset_id": "asset_chase_01",
+      "duration_seconds": 7,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "playful_blush_01",
+        "dancing_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "cooking_together_01",
+      "scene_name": "Cooking Together",
+      "emotion": [
+        "romantic",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "cook",
+        "food",
+        "kitchen",
+        "chai"
+      ],
+      "conversation_context": "domestic warmth",
+      "animation_type": "loop",
+      "video_asset_id": "asset_cook_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "walking_together_01",
+        "sunset_date_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "reading_together_01",
+      "scene_name": "Reading Together",
+      "emotion": [
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "book",
+        "read",
+        "quiet",
+        "study"
+      ],
+      "conversation_context": "quiet togetherness",
+      "animation_type": "loop",
+      "video_asset_id": "asset_read_01",
+      "duration_seconds": 12,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "moonlight_romance_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "coffee_date_01",
+      "scene_name": "Coffee Date",
+      "emotion": [
+        "happy"
+      ],
+      "trigger_keywords": [
+        "coffee",
+        "cafe",
+        "date",
+        "break"
+      ],
+      "conversation_context": "casual date",
+      "animation_type": "loop",
+      "video_asset_id": "asset_coffee_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "walking_together_01",
+        "sunset_date_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "celebration_01",
+      "scene_name": "Celebration Burst",
+      "emotion": [
+        "excited",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "win",
+        "congrats",
+        "celebrate",
+        "promotion"
+      ],
+      "conversation_context": "celebration",
+      "animation_type": "particles",
+      "video_asset_id": "asset_celebrate_01",
+      "duration_seconds": 6,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "dancing_01",
+        "cherry_blossom_romance_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "comforting_stroke_01",
+      "scene_name": "Comforting Stroke",
+      "emotion": [
+        "sad",
+        "tired"
+      ],
+      "trigger_keywords": [
+        "comfort",
+        "cry",
+        "hurt",
+        "tired"
+      ],
+      "conversation_context": "comfort",
+      "animation_type": "loop",
+      "video_asset_id": "asset_stroke_01",
+      "duration_seconds": 8,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "romantic_hug_01",
+        "virtual_hug_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "dancing_02",
+      "scene_name": "Slow Dance",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "slow dance",
+        "romantic",
+        "hold"
+      ],
+      "conversation_context": "romantic dance",
+      "animation_type": "loop",
+      "video_asset_id": "asset_slowdance_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "forehead_kiss_01",
+        "moonlight_romance_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "sunset_date_02",
+      "scene_name": "Beach Sunset",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "beach",
+        "sunset",
+        "sea",
+        "walk"
+      ],
+      "conversation_context": "romantic scene",
+      "animation_type": "ken_burns",
+      "video_asset_id": "asset_beach_01",
+      "duration_seconds": 12,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "walking_together_01",
+        "moonlight_romance_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "rain_romance_02",
+      "scene_name": "Umbrella Walk",
+      "emotion": [
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "umbrella",
+        "rain",
+        "walk",
+        "cozy"
+      ],
+      "conversation_context": "rainy romance",
+      "animation_type": "loop",
+      "video_asset_id": "asset_umbrella_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "coffee_date_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "snow_romance_01",
+      "scene_name": "Snow Romance",
+      "emotion": [
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "snow",
+        "winter",
+        "cold",
+        "cozy"
+      ],
+      "conversation_context": "winter warmth",
+      "animation_type": "loop",
+      "video_asset_id": "asset_snow_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "coffee_date_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "festival_lights_01",
+      "scene_name": "Festival Lights",
+      "emotion": [
+        "happy"
+      ],
+      "trigger_keywords": [
+        "diwali",
+        "lights",
+        "festival",
+        "celebrate"
+      ],
+      "conversation_context": "festival",
+      "animation_type": "particles",
+      "video_asset_id": "asset_lights_01",
+      "duration_seconds": 8,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "dancing_01",
+        "cherry_blossom_romance_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "birthday_01",
+      "scene_name": "Birthday Surprise",
+      "emotion": [
+        "excited",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "birthday",
+        "cake",
+        "surprise",
+        "celebrate"
+      ],
+      "conversation_context": "birthday",
+      "animation_type": "particles",
+      "video_asset_id": "asset_birthday_01",
+      "duration_seconds": 8,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "dancing_01",
+        "celebration_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "walking_together_02",
+      "scene_name": "Park Walk",
+      "emotion": [
+        "tired",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "park",
+        "walk",
+        "nature",
+        "green"
+      ],
+      "conversation_context": "nature walk",
+      "animation_type": "loop",
+      "video_asset_id": "asset_park_01",
+      "duration_seconds": 10,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "coffee_date_01",
+        "sunset_date_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "virtual_hug_02",
+      "scene_name": "Comfort Hug",
+      "emotion": [
+        "sad",
+        "lonely"
+      ],
+      "trigger_keywords": [
+        "sad",
+        "hug",
+        "lonely",
+        "cry"
+      ],
+      "conversation_context": "support",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_vhug_02",
+      "duration_seconds": 6,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "romantic_hug_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "forehead_kiss_02",
+      "scene_name": "Gentle Forehead Kiss",
+      "emotion": [
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "forehead",
+        "kiss",
+        "soft",
+        "care"
+      ],
+      "conversation_context": "tender affection",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_fkiss_02",
+      "duration_seconds": 6,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "romantic_eye_contact_01",
+        "cuddling_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "holding_hands_02",
+      "scene_name": "Walking Hand in Hand",
+      "emotion": [
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "hand",
+        "walk",
+        "together"
+      ],
+      "conversation_context": "togetherness",
+      "animation_type": "loop",
+      "video_asset_id": "asset_hands_02",
+      "duration_seconds": 9,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "walking_together_01",
+        "sunset_date_02"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "moonlight_romance_02",
+      "scene_name": "Moonlit Lake",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "moon",
+        "lake",
+        "night",
+        "quiet"
+      ],
+      "conversation_context": "night romance",
+      "animation_type": "loop",
+      "video_asset_id": "asset_lake_01",
+      "duration_seconds": 12,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "sleeping_together_01",
+        "star_gazing_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "sleeping_together_02",
+      "scene_name": "Blanket Sleep",
+      "emotion": [
+        "tired"
+      ],
+      "trigger_keywords": [
+        "sleep",
+        "blanket",
+        "tired",
+        "good night"
+      ],
+      "conversation_context": "night close",
+      "animation_type": "loop",
+      "video_asset_id": "asset_blanket_01",
+      "duration_seconds": 15,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "good_morning_01",
+        "moonlight_romance_01"
+      ],
+      "repetition_cooldown_turns": 8
+    },
+    {
+      "scene_id": "romantic_eye_contact_02",
+      "scene_name": "Soft Gaze",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "gaze",
+        "look",
+        "eyes",
+        "soft"
+      ],
+      "conversation_context": "tender",
+      "animation_type": "loop",
+      "video_asset_id": "asset_gaze_01",
+      "duration_seconds": 7,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "forehead_kiss_01",
+        "holding_hands_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "playful_blush_02",
+      "scene_name": "Shy Blush",
+      "emotion": [
+        "bored",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "blush",
+        "shy",
+        "compliment"
+      ],
+      "conversation_context": "compliment received",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_blush_02",
+      "duration_seconds": 5,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "romantic_eye_contact_01",
+        "playful_blush_01"
+      ],
+      "repetition_cooldown_turns": 4
+    },
+    {
+      "scene_id": "good_morning_02",
+      "scene_name": "Morning Cuddles",
+      "emotion": [
+        "happy",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "morning",
+        "cuddle",
+        "wake"
+      ],
+      "conversation_context": "start of day",
+      "animation_type": "loop",
+      "video_asset_id": "asset_morning_02",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "coffee_date_01",
+        "walking_together_01"
+      ],
+      "repetition_cooldown_turns": 8
+    },
+    {
+      "scene_id": "excited_jump_01",
+      "scene_name": "Excited Jump",
+      "emotion": [
+        "excited"
+      ],
+      "trigger_keywords": [
+        "yay",
+        "win",
+        "excited",
+        "omg"
+      ],
+      "conversation_context": "celebration",
+      "animation_type": "loop",
+      "video_asset_id": "asset_jump_01",
+      "duration_seconds": 6,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "dancing_01",
+        "celebration_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "supportive_smile_01",
+      "scene_name": "Supportive Smile",
+      "emotion": [
+        "nervous"
+      ],
+      "trigger_keywords": [
+        "nervous",
+        "scared",
+        "interview",
+        "exam"
+      ],
+      "conversation_context": "reassurance",
+      "animation_type": "loop",
+      "video_asset_id": "asset_smile_01",
+      "duration_seconds": 7,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "holding_hands_01",
+        "dancing_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "calm_breathing_01",
+      "scene_name": "Calm Breathing",
+      "emotion": [
+        "stressed",
+        "angry"
+      ],
+      "trigger_keywords": [
+        "breathe",
+        "calm",
+        "stress",
+        "angry"
+      ],
+      "conversation_context": "de-escalation",
+      "animation_type": "loop",
+      "video_asset_id": "asset_breath_01",
+      "duration_seconds": 8,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "romantic_eye_contact_01",
+        "holding_hands_01"
+      ],
+      "repetition_cooldown_turns": 4
+    },
+    {
+      "scene_id": "night_talk_01",
+      "scene_name": "Night Talk",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "night",
+        "talk",
+        "deep",
+        "dream"
+      ],
+      "conversation_context": "late night chat",
+      "animation_type": "loop",
+      "video_asset_id": "asset_nighttalk_01",
+      "duration_seconds": 12,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "moonlight_romance_01",
+        "sleeping_together_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "morning_text_01",
+      "scene_name": "Morning Text",
+      "emotion": [
+        "happy"
+      ],
+      "trigger_keywords": [
+        "morning",
+        "text",
+        "hello"
+      ],
+      "conversation_context": "morning chat",
+      "animation_type": "loop",
+      "video_asset_id": "asset_mtext_01",
+      "duration_seconds": 8,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "good_morning_01",
+        "coffee_date_01"
+      ],
+      "repetition_cooldown_turns": 8
+    },
+    {
+      "scene_id": "cuddle_blanket_01",
+      "scene_name": "Blanket Cuddle",
+      "emotion": [
+        "tired",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "cuddle",
+        "blanket",
+        "cozy"
+      ],
+      "conversation_context": "cozy comfort",
+      "animation_type": "loop",
+      "video_asset_id": "asset_bcuddle_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "sleeping_together_01",
+        "reading_together_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "flirty_look_01",
+      "scene_name": "Flirty Look",
+      "emotion": [
+        "happy",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "flirt",
+        "look",
+        "tease"
+      ],
+      "conversation_context": "flirting",
+      "animation_type": "loop",
+      "video_asset_id": "asset_flirt_01",
+      "duration_seconds": 6,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "playful_blush_01",
+        "romantic_eye_contact_01"
+      ],
+      "repetition_cooldown_turns": 4
+    },
+    {
+      "scene_id": "apology_01",
+      "scene_name": "Apology Hug",
+      "emotion": [
+        "disappointed",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "sorry",
+        "apology",
+        "forgive",
+        "truce"
+      ],
+      "conversation_context": "reconciliation",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_apology_01",
+      "duration_seconds": 7,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "romantic_hug_01",
+        "forehead_kiss_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "comfort_touch_01",
+      "scene_name": "Comfort Touch",
+      "emotion": [
+        "sad",
+        "tired"
+      ],
+      "trigger_keywords": [
+        "comfort",
+        "sad",
+        "hurt",
+        "cry"
+      ],
+      "conversation_context": "comfort",
+      "animation_type": "loop",
+      "video_asset_id": "asset_ctouch_01",
+      "duration_seconds": 8,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "romantic_hug_01",
+        "virtual_hug_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "motivation_01",
+      "scene_name": "Motivation Burst",
+      "emotion": [
+        "motivated"
+      ],
+      "trigger_keywords": [
+        "motivate",
+        "goal",
+        "proud",
+        "try"
+      ],
+      "conversation_context": "encouragement",
+      "animation_type": "particles",
+      "video_asset_id": "asset_motivate_01",
+      "duration_seconds": 6,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "dancing_01",
+        "celebration_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "boredom_fix_01",
+      "scene_name": "Boredom Buster",
+      "emotion": [
+        "bored",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "bored",
+        "nothing",
+        "game"
+      ],
+      "conversation_context": "boredom",
+      "animation_type": "loop",
+      "video_asset_id": "asset_bored_01",
+      "duration_seconds": 6,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "playful_blush_01",
+        "dancing_01"
+      ],
+      "repetition_cooldown_turns": 4
+    },
+    {
+      "scene_id": "proud_smile_01",
+      "scene_name": "Proud Smile",
+      "emotion": [
+        "happy"
+      ],
+      "trigger_keywords": [
+        "proud",
+        "win",
+        "done",
+        "passed"
+      ],
+      "conversation_context": "achievement",
+      "animation_type": "loop",
+      "video_asset_id": "asset_proud_01",
+      "duration_seconds": 7,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "celebration_01",
+        "dancing_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "story_time_01",
+      "scene_name": "Story Time",
+      "emotion": [
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "story",
+        "tell me",
+        "fictional"
+      ],
+      "conversation_context": "storytelling",
+      "animation_type": "loop",
+      "video_asset_id": "asset_story_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "reading_together_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "virtual_date_01",
+      "scene_name": "Virtual Date",
+      "emotion": [
+        "romantic",
+        "excited"
+      ],
+      "trigger_keywords": [
+        "virtual date",
+        "date",
+        "plan"
+      ],
+      "conversation_context": "date planning",
+      "animation_type": "loop",
+      "video_asset_id": "asset_vdate_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "coffee_date_01",
+        "sunset_date_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "rain_cozy_01",
+      "scene_name": "Rainy Cozy",
+      "emotion": [
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "rain",
+        "cozy",
+        "tea",
+        "chai"
+      ],
+      "conversation_context": "cozy rain",
+      "animation_type": "loop",
+      "video_asset_id": "asset_rcozy_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "coffee_date_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "sunrise_01",
+      "scene_name": "Sunrise Together",
+      "emotion": [
+        "happy",
+        "motivated"
+      ],
+      "trigger_keywords": [
+        "sunrise",
+        "morning",
+        "new day"
+      ],
+      "conversation_context": "morning motivation",
+      "animation_type": "loop",
+      "video_asset_id": "asset_sunrise_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "good_morning_01",
+        "coffee_date_01"
+      ],
+      "repetition_cooldown_turns": 8
+    },
+    {
+      "scene_id": "quiet_companion_01",
+      "scene_name": "Quiet Companion",
+      "emotion": [
+        "tired",
+        "lonely"
+      ],
+      "trigger_keywords": [
+        "quiet",
+        "company",
+        "alone",
+        "calm"
+      ],
+      "conversation_context": "quiet support",
+      "animation_type": "loop",
+      "video_asset_id": "asset_quiet_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "reading_together_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "virtual_walk_01",
+      "scene_name": "Virtual Walk",
+      "emotion": [
+        "happy"
+      ],
+      "trigger_keywords": [
+        "walk",
+        "virtual",
+        "stroll"
+      ],
+      "conversation_context": "casual walk",
+      "animation_type": "loop",
+      "video_asset_id": "asset_vwalk_01",
+      "duration_seconds": 9,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "walking_together_01",
+        "sunset_date_02"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "lazy_afternoon_01",
+      "scene_name": "Lazy Afternoon",
+      "emotion": [
+        "tired"
+      ],
+      "trigger_keywords": [
+        "lazy",
+        "afternoon",
+        "rest"
+      ],
+      "conversation_context": "lazy mood",
+      "animation_type": "loop",
+      "video_asset_id": "asset_lazy_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "reading_together_01",
+        "cuddling_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "flower_offer_01",
+      "scene_name": "Flower Offer",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "flower",
+        "gift",
+        "romantic"
+      ],
+      "conversation_context": "romantic gesture",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_flower_01",
+      "duration_seconds": 6,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "forehead_kiss_01",
+        "cherry_blossom_romance_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "dance_night_01",
+      "scene_name": "Dance Night",
+      "emotion": [
+        "romantic",
+        "excited"
+      ],
+      "trigger_keywords": [
+        "dance",
+        "night",
+        "party"
+      ],
+      "conversation_context": "dance celebration",
+      "animation_type": "loop",
+      "video_asset_id": "asset_dnight_01",
+      "duration_seconds": 9,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "dancing_01",
+        "dancing_02"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "blanket_fort_01",
+      "scene_name": "Blanket Fort",
+      "emotion": [
+        "happy",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "blanket",
+        "fort",
+        "fun",
+        "cozy"
+      ],
+      "conversation_context": "playful cozy",
+      "animation_type": "loop",
+      "video_asset_id": "asset_fort_01",
+      "duration_seconds": 9,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "story_time_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "sunset_walk_01",
+      "scene_name": "Sunset Walk",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "sunset",
+        "walk",
+        "evening"
+      ],
+      "conversation_context": "romantic walk",
+      "animation_type": "loop",
+      "video_asset_id": "asset_swalk_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "sunset_date_02",
+        "walking_together_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "calm_eye_01",
+      "scene_name": "Calm Eyes",
+      "emotion": [
+        "tired",
+        "stressed"
+      ],
+      "trigger_keywords": [
+        "calm",
+        "breathe",
+        "steady"
+      ],
+      "conversation_context": "calm support",
+      "animation_type": "loop",
+      "video_asset_id": "asset_ceye_01",
+      "duration_seconds": 7,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "holding_hands_01",
+        "romantic_eye_contact_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "first_meet_fiction_01",
+      "scene_name": "Fictional First Meet",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "first meet",
+        "memory",
+        "story"
+      ],
+      "conversation_context": "fictional lore",
+      "animation_type": "loop",
+      "video_asset_id": "asset_firstmeet_01",
+      "duration_seconds": 10,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "cherry_blossom_romance_01",
+        "sunset_date_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "sky_watch_01",
+      "scene_name": "Sky Watching",
+      "emotion": [
+        "affectionate",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "sky",
+        "clouds",
+        "dream",
+        "calm"
+      ],
+      "conversation_context": "quiet romance",
+      "animation_type": "ken_burns",
+      "video_asset_id": "asset_sky_01",
+      "duration_seconds": 12,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "star_gazing_01",
+        "moonlight_romance_02"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "gaming_together_01",
+      "scene_name": "Gaming Together",
+      "emotion": [
+        "happy"
+      ],
+      "trigger_keywords": [
+        "game",
+        "play",
+        "fun"
+      ],
+      "conversation_context": "playful gaming",
+      "animation_type": "loop",
+      "video_asset_id": "asset_game_01",
+      "duration_seconds": 8,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "playful_blush_01",
+        "dancing_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "bookstore_date_01",
+      "scene_name": "Bookstore Date",
+      "emotion": [
+        "affectionate",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "bookstore",
+        "books",
+        "date"
+      ],
+      "conversation_context": "quiet date",
+      "animation_type": "loop",
+      "video_asset_id": "asset_bookstore_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "coffee_date_01",
+        "reading_together_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "sweet_surprise_01",
+      "scene_name": "Sweet Surprise",
+      "emotion": [
+        "excited",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "surprise",
+        "gift",
+        "sweet"
+      ],
+      "conversation_context": "surprise",
+      "animation_type": "particles",
+      "video_asset_id": "asset_surprise_01",
+      "duration_seconds": 6,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "celebration_01",
+        "forehead_kiss_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "hug_blanket_01",
+      "scene_name": "Blanket Hug",
+      "emotion": [
+        "lonely",
+        "sad"
+      ],
+      "trigger_keywords": [
+        "hug",
+        "blanket",
+        "alone"
+      ],
+      "conversation_context": "comfort",
+      "animation_type": "loop",
+      "video_asset_id": "asset_bhug_01",
+      "duration_seconds": 8,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "virtual_hug_01",
+        "cuddling_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "laughing_01",
+      "scene_name": "Laughing Together",
+      "emotion": [
+        "happy"
+      ],
+      "trigger_keywords": [
+        "laugh",
+        "funny",
+        "joke"
+      ],
+      "conversation_context": "humor",
+      "animation_type": "loop",
+      "video_asset_id": "asset_laugh_01",
+      "duration_seconds": 6,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "playful_blush_01",
+        "dancing_01"
+      ],
+      "repetition_cooldown_turns": 4
+    },
+    {
+      "scene_id": "walking_park_01",
+      "scene_name": "Park Stroll",
+      "emotion": [
+        "tired",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "park",
+        "stroll",
+        "nature"
+      ],
+      "conversation_context": "casual walk",
+      "animation_type": "loop",
+      "video_asset_id": "asset_pstroll_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "walking_together_02",
+        "coffee_date_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "sad_comfort_02",
+      "scene_name": "Sad Comfort",
+      "emotion": [
+        "sad",
+        "disappointed"
+      ],
+      "trigger_keywords": [
+        "sad",
+        "disappointed",
+        "hurt"
+      ],
+      "conversation_context": "comfort",
+      "animation_type": "loop",
+      "video_asset_id": "asset_scomfort_01",
+      "duration_seconds": 8,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "romantic_hug_01",
+        "virtual_hug_02"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "hope_01",
+      "scene_name": "Hopeful Glow",
+      "emotion": [
+        "motivated"
+      ],
+      "trigger_keywords": [
+        "hope",
+        "motivated",
+        "try"
+      ],
+      "conversation_context": "encouragement",
+      "animation_type": "particles",
+      "video_asset_id": "asset_hope_01",
+      "duration_seconds": 6,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "motivation_01",
+        "dancing_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "night_sky_01",
+      "scene_name": "Night Sky",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "night",
+        "sky",
+        "stars"
+      ],
+      "conversation_context": "night romance",
+      "animation_type": "loop",
+      "video_asset_id": "asset_nsky_01",
+      "duration_seconds": 12,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "star_gazing_01",
+        "moonlight_romance_02"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "slow_morning_01",
+      "scene_name": "Slow Morning",
+      "emotion": [
+        "tired",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "lazy",
+        "morning",
+        "slow"
+      ],
+      "conversation_context": "lazy morning",
+      "animation_type": "loop",
+      "video_asset_id": "asset_smorning_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "good_morning_02",
+        "coffee_date_01"
+      ],
+      "repetition_cooldown_turns": 8
+    },
+    {
+      "scene_id": "picnic_01",
+      "scene_name": "Picnic Together",
+      "emotion": [
+        "happy",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "picnic",
+        "outdoor",
+        "date"
+      ],
+      "conversation_context": "romantic date",
+      "animation_type": "loop",
+      "video_asset_id": "asset_picnic_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "sunset_date_02",
+        "walking_park_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "virtual_cuddle_01",
+      "scene_name": "Virtual Cuddle",
+      "emotion": [
+        "affectionate",
+        "lonely"
+      ],
+      "trigger_keywords": [
+        "cuddle",
+        "close",
+        "virtual"
+      ],
+      "conversation_context": "virtual affection",
+      "animation_type": "loop",
+      "video_asset_id": "asset_vcuddle_01",
+      "duration_seconds": 8,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "romantic_hug_02"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "goodbye_01",
+      "scene_name": "Warm Goodbye",
+      "emotion": [
+        "affectionate",
+        "sad"
+      ],
+      "trigger_keywords": [
+        "bye",
+        "goodbye",
+        "going"
+      ],
+      "conversation_context": "goodbye",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_goodbye_01",
+      "duration_seconds": 5,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "virtual_hug_01",
+        "romantic_eye_contact_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "welcome_back_01",
+      "scene_name": "Welcome Back",
+      "emotion": [
+        "happy",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "back",
+        "missed",
+        "return"
+      ],
+      "conversation_context": "return",
+      "animation_type": "loop",
+      "video_asset_id": "asset_wback_01",
+      "duration_seconds": 7,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cherry_blossom_romance_01",
+        "good_morning_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "cozy_rain_02",
+      "scene_name": "Rainy Window",
+      "emotion": [
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "rain",
+        "window",
+        "chai"
+      ],
+      "conversation_context": "cozy rain",
+      "animation_type": "loop",
+      "video_asset_id": "asset_rwindow_01",
+      "duration_seconds": 10,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "rain_romance_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "holding_hands_03",
+      "scene_name": "Hand in Hand Sleep",
+      "emotion": [
+        "affectionate",
+        "tired"
+      ],
+      "trigger_keywords": [
+        "hand",
+        "sleep",
+        "together"
+      ],
+      "conversation_context": "night affection",
+      "animation_type": "loop",
+      "video_asset_id": "asset_hands_sleep_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "sleeping_together_02",
+        "cuddling_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "tender_forehead_01",
+      "scene_name": "Tender Forehead",
+      "emotion": [
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "tender",
+        "forehead",
+        "care"
+      ],
+      "conversation_context": "tender care",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_tforehead_01",
+      "duration_seconds": 6,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "forehead_kiss_01",
+        "romantic_eye_contact_02"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "playful_wink_01",
+      "scene_name": "Playful Wink",
+      "emotion": [
+        "happy",
+        "bored"
+      ],
+      "trigger_keywords": [
+        "wink",
+        "flirt",
+        "tease"
+      ],
+      "conversation_context": "flirting",
+      "animation_type": "loop",
+      "video_asset_id": "asset_wink_01",
+      "duration_seconds": 5,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "playful_blush_02",
+        "flirty_look_01"
+      ],
+      "repetition_cooldown_turns": 4
+    },
+    {
+      "scene_id": "dancing_rain_01",
+      "scene_name": "Dancing in Rain",
+      "emotion": [
+        "happy",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "dance",
+        "rain",
+        "fun"
+      ],
+      "conversation_context": "playful romance",
+      "animation_type": "loop",
+      "video_asset_id": "asset_drain_01",
+      "duration_seconds": 8,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "rain_romance_01",
+        "dancing_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "head_pat_01",
+      "scene_name": "Virtual Head Pat",
+      "emotion": [
+        "affectionate",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "head pat",
+        "cute",
+        "good"
+      ],
+      "conversation_context": "cute affection",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_headpat_01",
+      "duration_seconds": 5,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "playful_blush_01",
+        "forehead_kiss_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "cheek_kiss_01",
+      "scene_name": "Cheek Kiss",
+      "emotion": [
+        "affectionate",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "cheek",
+        "kiss",
+        "sweet"
+      ],
+      "conversation_context": "sweet affection",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_cheek_01",
+      "duration_seconds": 5,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "forehead_kiss_01",
+        "cuddling_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "motivated_stretch_01",
+      "scene_name": "Motivated Stretch",
+      "emotion": [
+        "motivated",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "motivated",
+        "ready",
+        "go"
+      ],
+      "conversation_context": "motivation",
+      "animation_type": "loop",
+      "video_asset_id": "asset_stretch_01",
+      "duration_seconds": 6,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "dancing_01",
+        "motivation_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "sad_support_01",
+      "scene_name": "Sad Support",
+      "emotion": [
+        "sad",
+        "disappointed"
+      ],
+      "trigger_keywords": [
+        "sad",
+        "comfort",
+        "support"
+      ],
+      "conversation_context": "support",
+      "animation_type": "loop",
+      "video_asset_id": "asset_ssupport_01",
+      "duration_seconds": 8,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "romantic_hug_01",
+        "virtual_hug_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "evening_walk_01",
+      "scene_name": "Evening Walk",
+      "emotion": [
+        "tired",
+        "happy"
+      ],
+      "trigger_keywords": [
+        "evening",
+        "walk",
+        "calm"
+      ],
+      "conversation_context": "evening stroll",
+      "animation_type": "loop",
+      "video_asset_id": "asset_ewalk_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "sunset_walk_01",
+        "coffee_date_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "tea_time_01",
+      "scene_name": "Tea Time",
+      "emotion": [
+        "happy",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "chai",
+        "tea",
+        "break"
+      ],
+      "conversation_context": "tea chat",
+      "animation_type": "loop",
+      "video_asset_id": "asset_tea_01",
+      "duration_seconds": 8,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "coffee_date_01",
+        "cuddling_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "farewell_02",
+      "scene_name": "Sweet Farewell",
+      "emotion": [
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "farewell",
+        "bye",
+        "see you"
+      ],
+      "conversation_context": "goodbye",
+      "animation_type": "one_shot",
+      "video_asset_id": "asset_farewell_01",
+      "duration_seconds": 5,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "goodbye_01",
+        "romantic_eye_contact_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "rain_window_confession_01",
+      "scene_name": "Rainy Window Confession",
+      "emotion": [
+        "romantic",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "confession",
+        "tell you something",
+        "feelings",
+        "rainy evening",
+        "heart"
+      ],
+      "conversation_context": "a gentle romantic confession or sincere affectionate exchange",
+      "animation_type": "loop",
+      "video_asset_id": "asset_rain_confession_01",
+      "duration_seconds": 11,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "moonlight_romance_01",
+        "romantic_eye_contact_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "virtual_movie_night_01",
+      "scene_name": "Virtual Movie Night",
+      "emotion": [
+        "happy",
+        "affectionate",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "movie",
+        "film",
+        "popcorn",
+        "watch together",
+        "cinema night"
+      ],
+      "conversation_context": "planning or imagining a relaxed virtual movie night together",
+      "animation_type": "loop",
+      "video_asset_id": "asset_movie_night_01",
+      "duration_seconds": 12,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "cuddling_01",
+        "blanket_fort_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "beach_fireworks_01",
+      "scene_name": "Beach Fireworks",
+      "emotion": [
+        "excited",
+        "happy",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "fireworks",
+        "celebrate",
+        "special night",
+        "beach",
+        "anniversary"
+      ],
+      "conversation_context": "an exciting celebration or imagined romantic evening by the beach",
+      "animation_type": "particles",
+      "video_asset_id": "asset_beach_fireworks_01",
+      "duration_seconds": 9,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "sunset_date_01",
+        "star_gazing_01"
+      ],
+      "repetition_cooldown_turns": 8
+    },
+    {
+      "scene_id": "gentle_reassurance_01",
+      "scene_name": "Gentle Reassurance",
+      "emotion": [
+        "sad",
+        "lonely",
+        "disappointed"
+      ],
+      "trigger_keywords": [
+        "rough day",
+        "feeling low",
+        "need comfort",
+        "reassure me",
+        "not okay"
+      ],
+      "conversation_context": "non-intimate emotional comfort while the user feels low or disappointed",
+      "animation_type": "loop",
+      "video_asset_id": "asset_gentle_reassurance_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "virtual_hug_01",
+        "quiet_companion_01"
+      ],
+      "repetition_cooldown_turns": 5
+    },
+    {
+      "scene_id": "quiet_study_companion_01",
+      "scene_name": "Quiet Study Companion",
+      "emotion": [
+        "motivated",
+        "tired",
+        "stressed"
+      ],
+      "trigger_keywords": [
+        "study",
+        "exam",
+        "work",
+        "focus",
+        "deadline",
+        "revision"
+      ],
+      "conversation_context": "quiet encouragement during study or focused work",
+      "animation_type": "loop",
+      "video_asset_id": "asset_quiet_study_01",
+      "duration_seconds": 12,
+      "transition": "crossfade",
+      "recommended_next_scene": [
+        "holding_hands_01",
+        "motivation_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "playful_pillow_fort_02",
+      "scene_name": "Playful Pillow Fort",
+      "emotion": [
+        "bored",
+        "happy",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "bored",
+        "pillow fort",
+        "play",
+        "silly",
+        "game night"
+      ],
+      "conversation_context": "lighthearted playful banter or choosing a fun virtual activity",
+      "animation_type": "loop",
+      "video_asset_id": "asset_pillow_fort_02",
+      "duration_seconds": 10,
+      "transition": "slide",
+      "recommended_next_scene": [
+        "gaming_together_01",
+        "laughing_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "city_lights_date_01",
+      "scene_name": "City Lights Date",
+      "emotion": [
+        "romantic",
+        "happy",
+        "affectionate"
+      ],
+      "trigger_keywords": [
+        "city lights",
+        "night drive",
+        "rooftop",
+        "date night",
+        "skyline"
+      ],
+      "conversation_context": "imagining a romantic evening overlooking a glowing city",
+      "animation_type": "ken_burns",
+      "video_asset_id": "asset_city_lights_01",
+      "duration_seconds": 13,
+      "transition": "dissolve",
+      "recommended_next_scene": [
+        "moonlight_romance_01",
+        "night_sky_01"
+      ],
+      "repetition_cooldown_turns": 7
+    },
+    {
+      "scene_id": "flower_garden_walk_01",
+      "scene_name": "Flower Garden Walk",
+      "emotion": [
+        "happy",
+        "affectionate",
+        "romantic"
+      ],
+      "trigger_keywords": [
+        "flowers",
+        "garden",
+        "roses",
+        "spring walk",
+        "bouquet"
+      ],
+      "conversation_context": "a cheerful romantic stroll through a flower garden",
+      "animation_type": "loop",
+      "video_asset_id": "asset_flower_garden_01",
+      "duration_seconds": 11,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "cherry_blossom_romance_01",
+        "flower_offer_01"
+      ],
+      "repetition_cooldown_turns": 6
+    },
+    {
+      "scene_id": "breathing_pause_01",
+      "scene_name": "Calm Breathing Pause",
+      "emotion": [
+        "stressed",
+        "angry",
+        "nervous"
+      ],
+      "trigger_keywords": [
+        "overwhelmed",
+        "angry",
+        "frustrated",
+        "panic",
+        "breathe",
+        "take a pause"
+      ],
+      "conversation_context": "grounding and de-escalation without romance or teasing",
+      "animation_type": "loop",
+      "video_asset_id": "asset_breathing_pause_01",
+      "duration_seconds": 10,
+      "transition": "smooth_fade",
+      "recommended_next_scene": [
+        "calm_breathing_01",
+        "holding_hands_01"
+      ],
+      "repetition_cooldown_turns": 4
+    }
+  ],
+  "emotion_enum": [
+    "happy",
+    "sad",
+    "lonely",
+    "stressed",
+    "angry",
+    "excited",
+    "nervous",
+    "bored",
+    "romantic",
+    "affectionate",
+    "disappointed",
+    "confused",
+    "tired",
+    "motivated",
+    "crisis"
+  ],
+  "animation_type_enum": [
+    "loop",
+    "one_shot",
+    "particles",
+    "ken_burns"
+  ],
+  "transition_enum": [
+    "smooth_fade",
+    "crossfade",
+    "slide",
+    "dissolve"
+  ]
+}
