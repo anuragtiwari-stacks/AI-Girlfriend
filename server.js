@@ -1,3 +1,4 @@
+
 import express from "express";
 import dotenv from "dotenv";
 import fs from "node:fs";
@@ -22,17 +23,53 @@ const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const MONGODB_URI = process.env.MONGODB_URI;
 
 app.use(express.json({ limit: "30kb" }));
+
+// ==========================================
+// REQUEST LOGGER
+// ==========================================
+
+app.use((req, res, next) =>
+{
+    const startedAt = Date.now();
+
+    console.log(
+        `\n[${new Date().toLocaleString()}] ${req.method} ${req.originalUrl}`
+    );
+
+    if (req.originalUrl.startsWith("/api/chat"))
+    {
+        console.log("[CHAT] Request received");
+        console.log("[CHAT] Body keys:", Object.keys(req.body || {}));
+    }
+
+    res.on("finish", () =>
+    {
+        console.log(
+            `[HTTP] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - startedAt}ms)`
+        );
+    });
+
+    next();
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 
-const readContextFile = (filename) => {
+// ==========================================
+// LOAD ORIGINAL CONTEXT FILES
+// ==========================================
+
+const readContextFile = (filename) =>
+{
     const filePath = path.join(__dirname, "context", filename);
-    if (!fs.existsSync(filePath)) {
+
+    if (!fs.existsSync(filePath))
+    {
         throw new Error(`Missing context file: ${filename}`);
     }
+
     return fs.readFileSync(filePath, "utf8");
 };
 
-// Keep the original project documents as the source of truth.
 const projectIndex = readContextFile("INDEX.md");
 const systemPromptMarkdown = readContextFile("SYSTEM_PROMPT.md");
 const masterPersonality = readContextFile("MASTER_PERSONALITY.md");
@@ -40,25 +77,64 @@ const emotionalIntelligence = readContextFile("EMOTIONAL_INTELLIGENCE.md");
 const voicePersonality = readContextFile("VOICE_PERSONALITY.md");
 const memoryArchitecture = readContextFile("MEMORY_ARCHITECTURE.md");
 const romanticDialogues = readContextFile("ROMANTIC_DIALOGUES.md");
-const outputSchema = JSON.parse(readContextFile("OUTPUT_SCHEMA.json"));
-const sceneEngine = JSON.parse(readContextFile("SCENE_ENGINE.json"));
 
-const ajv = new Ajv({ allErrors: true, strict: false });
+const outputSchema = JSON.parse(
+    readContextFile("OUTPUT_SCHEMA.json")
+);
+
+const sceneEngine = JSON.parse(
+    readContextFile("SCENE_ENGINE.json")
+);
+
+// ==========================================
+// JSON SCHEMA VALIDATION
+// ==========================================
+
+const ajv = new Ajv({
+    allErrors: true,
+    strict: false
+});
+
 const validateResponse = ajv.compile(outputSchema);
 
-function extractSystemPrompt(markdown) {
-    const start = markdown.indexOf("## 1. System Prompt");
-    if (start === -1) throw new Error("System prompt section not found.");
+// ==========================================
+// EXTRACT CANONICAL SYSTEM PROMPT
+// ==========================================
 
-    const end = markdown.indexOf("## 2. Runtime Output Contract", start);
-    const section = markdown.slice(start, end === -1 ? undefined : end);
+function extractSystemPrompt(markdown)
+{
+    const start = markdown.indexOf("## 1. System Prompt");
+
+    if (start === -1)
+    {
+        throw new Error("System prompt section not found.");
+    }
+
+    const end = markdown.indexOf(
+        "## 2. Runtime Output Contract",
+        start
+    );
+
+    const section = markdown.slice(
+        start,
+        end === -1 ? undefined : end
+    );
+
     const match = section.match(/```text\s*([\s\S]*?)```/);
 
-    if (!match) throw new Error("Canonical system prompt not found.");
+    if (!match)
+    {
+        throw new Error("Canonical system prompt not found.");
+    }
+
     return match[1].trim();
 }
 
 const canonicalPrompt = extractSystemPrompt(systemPromptMarkdown);
+
+// ==========================================
+// CORE SYSTEM INSTRUCTION
+// ==========================================
 
 const CORE_SYSTEM_INSTRUCTION = `
 ${canonicalPrompt}
@@ -85,11 +161,15 @@ SAFETY RULES:
 ${JSON.stringify(sceneEngine.safety_rule, null, 2)}
 
 AVAILABLE SCENES:
-${JSON.stringify(sceneEngine.scenes.map(scene => ({
-    scene_id: scene.scene_id,
-    emotion: scene.emotion,
-    transition: scene.transition
-})), null, 2)}
+${JSON.stringify(
+    sceneEngine.scenes.map(scene => ({
+        scene_id: scene.scene_id,
+        emotion: scene.emotion,
+        transition: scene.transition
+    })),
+    null,
+    2
+)}
 
 OUTPUT REQUIREMENTS:
 Return ONLY one valid JSON object matching OUTPUT_SCHEMA.json.
@@ -101,39 +181,77 @@ maintain Aanya's affectionate personality, and respect emotional safety boundari
 Do not return Markdown or code fences.
 `;
 
-if (!process.env.GEMINI_API_KEY) {
+// ==========================================
+// ENVIRONMENT VALIDATION
+// ==========================================
+
+if (!process.env.GEMINI_API_KEY)
+{
     throw new Error("GEMINI_API_KEY is missing in .env");
 }
-if (!MONGODB_URI) {
+
+if (!MONGODB_URI)
+{
     throw new Error("MONGODB_URI is missing in .env");
 }
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const ai = new GoogleGenAI({
+    apiKey: process.env.GEMINI_API_KEY
+});
 
-function parseDialogueExamples(markdown) {
+// ==========================================
+// ROMANTIC DIALOGUE PARSER
+// ==========================================
+
+function parseDialogueExamples(markdown)
+{
     return markdown
         .split(/(?=^### D\d{3}\s*$)/m)
         .filter(block => /^### D\d{3}/m.test(block))
-        .map(block => {
+        .map(block =>
+        {
             const id = block.match(/^### (D\d{3})/m)?.[1];
-            const user = block.match(/\*\*USER:\*\*\s*([\s\S]*?)(?=\n\*\*[A-Z_ ]+:\*\*|\s*$)/)?.[1]?.trim();
-            const reply = block.match(/\*\*AI GIRLFRIEND:\*\*\s*([\s\S]*?)(?=\n\*\*[A-Z_ ]+:\*\*|\s*$)/)?.[1]?.trim();
-            return id && user && reply ? { id, user, reply } : null;
+
+            const user = block.match(
+                /\*\*USER:\*\*\s*([\s\S]*?)(?=\n\*\*[A-Z_ ]+:\*\*|\s*$)/
+            )?.[1]?.trim();
+
+            const reply = block.match(
+                /\*\*AI GIRLFRIEND:\*\*\s*([\s\S]*?)(?=\n\*\*[A-Z_ ]+:\*\*|\s*$)/
+            )?.[1]?.trim();
+
+            return id && user && reply
+                ? { id, user, reply }
+                : null;
         })
         .filter(Boolean);
 }
 
 const dialogueExamples = parseDialogueExamples(romanticDialogues);
 
-function retrieveDialogueExamples(userText, limit = 3) {
-    const terms = (userText.toLowerCase().match(/[a-z0-9\u0900-\u097f]+/g) || [])
-        .filter(term => term.length > 2);
-    if (!terms.length) return [];
+function retrieveDialogueExamples(userText, limit = 3)
+{
+    const terms = (
+        userText.toLowerCase().match(/[a-z0-9\u0900-\u097f]+/g) || []
+    ).filter(term => term.length > 2);
+
+    if (!terms.length)
+    {
+        return [];
+    }
 
     return dialogueExamples
-        .map(example => {
-            const haystack = `${example.user} ${example.reply}`.toLowerCase();
-            const score = terms.reduce((total, term) => total + (haystack.includes(term) ? 1 : 0), 0);
+        .map(example =>
+        {
+            const haystack =
+                `${example.user} ${example.reply}`.toLowerCase();
+
+            const score = terms.reduce(
+                (total, term) =>
+                    total + (haystack.includes(term) ? 1 : 0),
+                0
+            );
+
             return { ...example, score };
         })
         .filter(example => example.score > 0)
@@ -141,56 +259,140 @@ function retrieveDialogueExamples(userText, limit = 3) {
         .slice(0, limit);
 }
 
-function findScene(sceneId) {
-    return sceneEngine.scenes.find(scene => scene.scene_id === sceneId);
+// ==========================================
+// SCENE MANAGEMENT
+// ==========================================
+
+function findScene(sceneId)
+{
+    return sceneEngine.scenes.find(
+        scene => scene.scene_id === sceneId
+    );
 }
 
-function getSafeScene() {
+function getSafeScene()
+{
     const safeScene = findScene("romantic_eye_contact_01");
-    if (!safeScene) throw new Error("Default safe scene is missing.");
-    return { scene_id: safeScene.scene_id, transition: safeScene.transition };
+
+    if (!safeScene)
+    {
+        throw new Error("Default safe scene is missing.");
+    }
+
+    return {
+        scene_id: safeScene.scene_id,
+        transition: safeScene.transition
+    };
 }
 
-function applySafetyRules(result) {
-    if (result.emotion === "crisis") {
+// ==========================================
+// EMOTIONAL SAFETY
+// ==========================================
+
+function applySafetyRules(result)
+{
+    if (result.emotion === "crisis")
+    {
         result.romantic_intensity = 0;
         result.scene = getSafeScene();
+
         return result;
     }
 
-    if (["angry", "stressed"].includes(result.emotion)) {
-        const safeSceneIds = ["breathing_pause_01", "calm_breathing_01", "romantic_eye_contact_01"];
-        if (!safeSceneIds.includes(result.scene.scene_id)) {
+    if (["angry", "stressed"].includes(result.emotion))
+    {
+        const safeSceneIds = [
+            "breathing_pause_01",
+            "calm_breathing_01",
+            "romantic_eye_contact_01"
+        ];
+
+        if (!safeSceneIds.includes(result.scene.scene_id))
+        {
             const safeScene = findScene("breathing_pause_01");
+
             result.scene = safeScene
-                ? { scene_id: safeScene.scene_id, transition: safeScene.transition }
+                ? {
+                    scene_id: safeScene.scene_id,
+                    transition: safeScene.transition
+                }
                 : getSafeScene();
         }
     }
+
     return result;
 }
 
-function validateSessionId(sessionId) {
+// ==========================================
+// SESSION VALIDATION
+// ==========================================
+
+function validateSessionId(sessionId)
+{
     return typeof sessionId === "string"
         && /^[a-zA-Z0-9_-]{12,100}$/.test(sessionId);
 }
 
-function normalizeMemoryCandidates(candidates) {
-    if (!Array.isArray(candidates)) return [];
-    return candidates.slice(0, 5).map(candidate => {
-        if (typeof candidate === "string") {
-            return { content: candidate.trim(), category: "general", source: "conversation" };
-        }
-        if (candidate && typeof candidate === "object") {
-            const content = String(candidate.content || candidate.memory || candidate.text || "").trim();
-            const category = String(candidate.category || candidate.type || "general").slice(0, 40);
-            return { content, category, source: "conversation" };
-        }
-        return null;
-    }).filter(item => item && item.content.length > 2 && item.content.length <= 500);
+// ==========================================
+// MEMORY NORMALIZATION
+// ==========================================
+
+function normalizeMemoryCandidates(candidates)
+{
+    if (!Array.isArray(candidates))
+    {
+        return [];
+    }
+
+    return candidates.slice(0, 5)
+        .map(candidate =>
+        {
+            if (typeof candidate === "string")
+            {
+                return {
+                    content: candidate.trim(),
+                    category: "general",
+                    source: "conversation"
+                };
+            }
+
+            if (candidate && typeof candidate === "object")
+            {
+                const content = String(
+                    candidate.content ||
+                    candidate.memory ||
+                    candidate.text ||
+                    ""
+                ).trim();
+
+                const category = String(
+                    candidate.category ||
+                    candidate.type ||
+                    "general"
+                ).slice(0, 40);
+
+                return {
+                    content,
+                    category,
+                    source: "conversation"
+                };
+            }
+
+            return null;
+        })
+        .filter(item =>
+            item &&
+            item.content.length > 2 &&
+            item.content.length <= 500
+        );
 }
 
-app.get("/api/health", (req, res) => {
+// ==========================================
+// HEALTH CHECK
+// ==========================================
+
+app.get("/api/health", (req, res) =>
+{
     res.json({
         success: true,
         message: "Aanya backend is running!",
@@ -203,13 +405,30 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-app.get("/api/history", async (req, res) => {
-    try {
+// ==========================================
+// LOAD CHAT HISTORY
+// ==========================================
+
+app.get("/api/history", async (req, res) =>
+{
+    try
+    {
         const { sessionId } = req.query;
-        if (!validateSessionId(sessionId)) {
-            return res.status(400).json({ success: false, error: "Invalid session ID." });
+
+        if (!validateSessionId(sessionId))
+        {
+            console.error("[HISTORY ERROR] Invalid session ID");
+
+            return res.status(400).json({
+                success: false,
+                error: "Invalid session ID."
+            });
         }
-        const conversation = await Conversation.findOne({ sessionId }).lean();
+
+        const conversation = await Conversation
+            .findOne({ sessionId })
+            .lean();
+
         return res.json({
             success: true,
             messages: (conversation?.messages || []).map(message => ({
@@ -217,62 +436,166 @@ app.get("/api/history", async (req, res) => {
                 text: message.text
             }))
         });
-    } catch (error) {
-        console.error("History load error:", error.message);
-        return res.status(500).json({ success: false, error: "Could not load chat history." });
+    }
+    catch (error)
+    {
+        console.error("[HISTORY LOAD ERROR]", error.stack || error);
+
+        return res.status(500).json({
+            success: false,
+            error: "Could not load chat history."
+        });
     }
 });
 
-app.delete("/api/history", async (req, res) => {
-    try {
+// ==========================================
+// CLEAR CHAT HISTORY
+// ==========================================
+
+app.delete("/api/history", async (req, res) =>
+{
+    try
+    {
         const { sessionId } = req.body || {};
-        if (!validateSessionId(sessionId)) {
-            return res.status(400).json({ success: false, error: "Invalid session ID." });
+
+        if (!validateSessionId(sessionId))
+        {
+            console.error("[CLEAR ERROR] Invalid session ID");
+
+            return res.status(400).json({
+                success: false,
+                error: "Invalid session ID."
+            });
         }
+
         await Conversation.deleteOne({ sessionId });
-        return res.json({ success: true });
-    } catch (error) {
-        console.error("History clear error:", error.message);
-        return res.status(500).json({ success: false, error: "Could not clear chat history." });
+
+        return res.json({
+            success: true
+        });
+    }
+    catch (error)
+    {
+        console.error("[HISTORY CLEAR ERROR]", error.stack || error);
+
+        return res.status(500).json({
+            success: false,
+            error: "Could not clear chat history."
+        });
     }
 });
 
-app.post("/api/chat", async (req, res) => {
-    try {
+// ==========================================
+// MAIN CHAT API
+// ==========================================
+
+app.post("/api/chat", async (req, res) =>
+{
+    try
+    {
+        // Frontend sends { sessionId, text }
         const { sessionId, text } = req.body || {};
-        if (!validateSessionId(sessionId)) {
-            return res.status(400).json({ success: false, error: "Invalid session ID." });
-        }
-        if (typeof text !== "string" || !text.trim() || text.length > 4000) {
-            return res.status(400).json({ success: false, error: "Enter a message (maximum 4000 characters)." });
+
+        if (!validateSessionId(sessionId))
+        {
+            console.error(
+                "[CHAT VALIDATION ERROR] Invalid sessionId:",
+                sessionId
+            );
+
+            return res.status(400).json({
+                success: false,
+                error: "Invalid session ID."
+            });
         }
 
+        if (
+            typeof text !== "string" ||
+            !text.trim() ||
+            text.length > 4000
+        )
+        {
+            console.error("[CHAT VALIDATION ERROR] Invalid message text");
+
+            return res.status(400).json({
+                success: false,
+                error: "Enter a message (maximum 4000 characters)."
+            });
+        }
+
+        console.log("[CHAT] Valid request for session:", sessionId);
+        console.log("[CHAT] User message:", text.trim().slice(0, 200));
+
+        // Update or create user
         await User.findOneAndUpdate(
             { sessionId },
-            { $set: { lastSeen: new Date() }, $setOnInsert: { displayName: "User" } },
-            { upsert: true, new: true }
+            {
+                $set: {
+                    lastSeen: new Date()
+                },
+                $setOnInsert: {
+                    displayName: "User"
+                }
+            },
+            {
+                upsert: true,
+                new: true
+            }
         );
 
+        // Load conversation
         let conversation = await Conversation.findOne({ sessionId });
-        if (!conversation) conversation = new Conversation({ sessionId, messages: [] });
 
-        conversation.messages.push({ role: "user", text: text.trim() });
-        conversation.messages = conversation.messages.slice(-100);
+        if (!conversation)
+        {
+            conversation = new Conversation({
+                sessionId,
+                messages: []
+            });
+        }
+
+        conversation.messages.push({
+            role: "user",
+            text: text.trim()
+        });
+
+        conversation.messages =
+            conversation.messages.slice(-100);
+
         await conversation.save();
 
-        const recentMessages = conversation.messages.slice(-20).map(message => ({
-            role: message.role === "assistant" ? "model" : "user",
-            parts: [{ text: message.text }]
-        }));
+        // Prepare Gemini conversation
+        const recentMessages = conversation.messages
+            .slice(-20)
+            .map(message => ({
+                role: message.role === "assistant"
+                    ? "model"
+                    : "user",
+                parts: [
+                    {
+                        text: message.text
+                    }
+                ]
+            }));
 
-        const memories = await Memory.find({ sessionId }).sort({ createdAt: -1 }).limit(20).lean();
+        // Retrieve memories
+        const memories = await Memory
+            .find({ sessionId })
+            .sort({ createdAt: -1 })
+            .limit(20)
+            .lean();
+
         const memoryContext = memories.length
             ? memories.map(memory => `- ${memory.content}`).join("\n")
             : "No saved long-term memories yet.";
 
+        // Retrieve romantic dialogue examples
         const examples = retrieveDialogueExamples(text);
+
         const dialogueContext = examples.length
-            ? examples.map(example => `Example ${example.id}\nUser: ${example.user}\nAanya: ${example.reply}`).join("\n\n")
+            ? examples.map(example =>
+                `Example ${example.id}\nUser: ${example.user}\nAanya: ${example.reply}`
+            ).join("\n\n")
             : "No closely matching dialogue example was found. Respond naturally using the core personality.";
 
         const dynamicInstruction = `${CORE_SYSTEM_INSTRUCTION}
@@ -283,6 +606,12 @@ ${memoryContext}
 RELEVANT ORIGINAL ROMANTIC DIALOGUE EXAMPLES:
 ${dialogueContext}
 `;
+
+        // ==================================
+        // GEMINI API CALL
+        // ==================================
+
+        console.log(`[GEMINI] Sending request to model: ${MODEL}`);
 
         const response = await ai.models.generateContent({
             model: MODEL,
@@ -295,76 +624,191 @@ ${dialogueContext}
             }
         });
 
-        if (!response.text) throw new Error("Gemini returned an empty response.");
+        if (!response.text)
+        {
+            console.error("[GEMINI ERROR] Empty response:", response);
 
-        let result;
-        try {
-            result = JSON.parse(response.text);
-        } catch {
-            return res.status(502).json({ success: false, error: "Gemini returned invalid JSON." });
+            throw new Error("Gemini returned an empty response.");
         }
 
+        console.log("[GEMINI] Response received successfully.");
+
+        // ==================================
+        // PARSE GEMINI JSON
+        // ==================================
+
+        let result;
+
+        try
+        {
+            result = JSON.parse(response.text);
+        }
+        catch (parseError)
+        {
+            console.error(
+                "[GEMINI JSON PARSE ERROR]",
+                parseError.message
+            );
+
+            console.error(
+                "[GEMINI RAW RESPONSE]",
+                response.text.slice(0, 2000)
+            );
+
+            return res.status(502).json({
+                success: false,
+                error: "Gemini returned invalid JSON."
+            });
+        }
+
+        // ==================================
+        // SCENE VALIDATION
+        // ==================================
+
         const selectedScene = findScene(result.scene?.scene_id);
-        if (!selectedScene) {
-            return res.status(502).json({ success: false, error: "Gemini returned an invalid scene." });
+
+        if (!selectedScene)
+        {
+            console.error(
+                "[GEMINI VALIDATION ERROR] Invalid scene:",
+                result.scene?.scene_id
+            );
+
+            return res.status(502).json({
+                success: false,
+                error: "Gemini returned an invalid scene."
+            });
         }
 
         result.scene.transition = selectedScene.transition;
+
         result = applySafetyRules(result);
 
-        if (!validateResponse(result)) {
-            console.error("Schema validation errors:", validateResponse.errors);
+        // ==================================
+        // OUTPUT SCHEMA VALIDATION
+        // ==================================
+
+        if (!validateResponse(result))
+        {
+            console.error(
+                "[SCHEMA VALIDATION ERROR]",
+                validateResponse.errors
+            );
+
             return res.status(502).json({
                 success: false,
                 error: "Gemini response did not match OUTPUT_SCHEMA.json."
             });
         }
 
-        conversation.messages.push({ role: "assistant", text: result.reply });
-        conversation.messages = conversation.messages.slice(-100);
+        // ==================================
+        // SAVE ASSISTANT REPLY
+        // ==================================
+
+        conversation.messages.push({
+            role: "assistant",
+            text: result.reply
+        });
+
+        conversation.messages =
+            conversation.messages.slice(-100);
+
         await conversation.save();
 
-        const candidates = normalizeMemoryCandidates(result.memory_candidates);
-        for (const memory of candidates) {
+        // ==================================
+        // SAVE LONG-TERM MEMORIES
+        // ==================================
+
+        const candidates = normalizeMemoryCandidates(
+            result.memory_candidates
+        );
+
+        for (const memory of candidates)
+        {
             const duplicate = await Memory.findOne({
                 sessionId,
                 content: memory.content
             });
-            if (!duplicate) {
-                await Memory.create({ sessionId, ...memory });
+
+            if (!duplicate)
+            {
+                await Memory.create({
+                    sessionId,
+                    ...memory
+                });
             }
         }
 
-        return res.json({ success: true, data: result });
-    } catch (error) {
-        console.error("Chat API error:", error);
+        console.log("[CHAT] Reply saved and sent successfully.");
+
+        return res.json({
+            success: true,
+            data: result
+        });
+    }
+    catch (error)
+    {
+        console.error("\n========== AANYA CHAT API ERROR ==========");
+        console.error("Name:", error.name);
+        console.error("Message:", error.message);
+        console.error("Stack:", error.stack);
+
+        if (error.status)
+        {
+            console.error("HTTP status:", error.status);
+        }
+
+        if (error.response)
+        {
+            console.error("API response:", error.response);
+        }
+
+        console.error("==========================================\n");
+
         return res.status(500).json({
             success: false,
-            error: "Unable to generate response. Check the server terminal and API configuration."
+            error: error.message ||
+                "Unable to generate response. Check the server terminal."
         });
     }
 });
 
-async function startServer() {
-    try {
+// ==========================================
+// START SERVER
+// ==========================================
+
+async function startServer()
+{
+    try
+    {
         await mongoose.connect(MONGODB_URI, {
             serverSelectionTimeoutMS: 10000
         });
+
         console.log("MongoDB connected:", mongoose.connection.name);
-        app.listen(PORT, () => {
+
+        app.listen(PORT, () =>
+        {
             console.log("----------------------------------");
             console.log("       AANYA AI GIRLFRIEND");
             console.log("----------------------------------");
             console.log(`Server: http://localhost:${PORT}`);
             console.log(`Gemini Model: ${MODEL}`);
             console.log("MongoDB: connected");
-            console.log(`Original dialogue examples loaded: ${dialogueExamples.length}`);
+            console.log(
+                `Original dialogue examples loaded: ${dialogueExamples.length}`
+            );
             console.log("Original context files loaded.");
             console.log("Frontend enabled.");
             console.log("----------------------------------");
         });
-    } catch (error) {
-        console.error("MongoDB connection failed:", error.message);
+    }
+    catch (error)
+    {
+        console.error("\n========== SERVER STARTUP ERROR ==========");
+        console.error(error.stack || error);
+        console.error("===========================================\n");
+
         process.exit(1);
     }
 }
