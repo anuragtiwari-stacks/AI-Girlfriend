@@ -55,7 +55,7 @@ app.use((req, res, next) =>
 app.use(express.static(path.join(__dirname, "public")));
 
 // ==========================================
-// LOAD ORIGINAL CONTEXT FILES
+// LOAD CONTEXT FILES
 // ==========================================
 
 const readContextFile = (filename) =>
@@ -96,6 +96,80 @@ const ajv = new Ajv({
 });
 
 const validateResponse = ajv.compile(outputSchema);
+
+// Convert JSON Schema into a Gemini-compatible schema.
+// The original schema remains unchanged for AJV validation.
+
+function makeGeminiSchema(schema)
+{
+    if (Array.isArray(schema))
+    {
+        return schema.map(makeGeminiSchema);
+    }
+
+    if (!schema || typeof schema !== "object")
+    {
+        return schema;
+    }
+
+    const unsupportedKeywords = new Set([
+        "$schema",
+        "$id",
+        "$comment",
+        "title",
+        "description",
+        "examples",
+        "default",
+        "allOf",
+        "anyOf",
+        "oneOf",
+        "not",
+        "if",
+        "then",
+        "else",
+        "dependencies",
+        "dependentSchemas",
+        "patternProperties",
+        "unevaluatedProperties",
+        "unevaluatedItems"
+    ]);
+
+    const compatible = {};
+
+    for (const [key, value] of Object.entries(schema))
+    {
+        if (unsupportedKeywords.has(key))
+        {
+            continue;
+        }
+
+        if (key === "type" && typeof value === "string")
+        {
+            compatible[key] = value.toUpperCase();
+        }
+        else
+        {
+            compatible[key] = makeGeminiSchema(value);
+        }
+    }
+
+    return compatible;
+}
+
+const geminiResponseSchema = makeGeminiSchema(outputSchema);
+
+// Allow only scene IDs that exist in SCENE_ENGINE.json.
+
+if (
+    geminiResponseSchema.properties?.scene?.properties?.scene_id &&
+    Array.isArray(sceneEngine.scenes)
+)
+{
+    geminiResponseSchema.properties.scene.properties.scene_id = {
+        type: "STRING",
+        enum: sceneEngine.scenes.map(scene => scene.scene_id)
+    };
+}
 
 // ==========================================
 // EXTRACT CANONICAL SYSTEM PROMPT
@@ -296,6 +370,13 @@ function applySafetyRules(result)
         result.romantic_intensity = 0;
         result.scene = getSafeScene();
 
+        result.voice = {
+            enabled: false,
+            delivery: "neutral_warm"
+        };
+
+        result.memory_candidates = [];
+
         return result;
     }
 
@@ -335,6 +416,7 @@ function validateSessionId(sessionId)
 
 // ==========================================
 // MEMORY NORMALIZATION
+// Compatible with models/Memory.js
 // ==========================================
 
 function normalizeMemoryCandidates(candidates)
@@ -344,46 +426,57 @@ function normalizeMemoryCandidates(candidates)
         return [];
     }
 
-    return candidates.slice(0, 5)
+    return candidates
+        .slice(0, 5)
         .map(candidate =>
         {
-            if (typeof candidate === "string")
+            if (
+                !candidate ||
+                typeof candidate !== "object"
+            )
             {
-                return {
-                    content: candidate.trim(),
-                    category: "general",
-                    source: "conversation"
-                };
+                return null;
             }
 
-            if (candidate && typeof candidate === "object")
+            const key = String(candidate.key || "").trim();
+            const value = String(candidate.value || "").trim();
+            const category = String(candidate.category || "").trim();
+            const confidence = Number(candidate.confidence);
+
+            if (
+                !key ||
+                !value ||
+                !category ||
+                !Number.isFinite(confidence)
+            )
             {
-                const content = String(
-                    candidate.content ||
-                    candidate.memory ||
-                    candidate.text ||
-                    ""
-                ).trim();
-
-                const category = String(
-                    candidate.category ||
-                    candidate.type ||
-                    "general"
-                ).slice(0, 40);
-
-                return {
-                    content,
-                    category,
-                    source: "conversation"
-                };
+                return null;
             }
 
-            return null;
+            if (
+                key.length > 64 ||
+                value.length > 450 ||
+                category.length > 40 ||
+                confidence < 0 ||
+                confidence > 1
+            )
+            {
+                return null;
+            }
+
+            // Existing Memory model stores content, category and source.
+            // Store both key and value in the content field.
+
+            return {
+                content: `${key}: ${value}`,
+                category,
+                source: "conversation"
+            };
         })
-        .filter(item =>
-            item &&
-            item.content.length > 2 &&
-            item.content.length <= 500
+        .filter(memory =>
+            memory &&
+            memory.content.length > 2 &&
+            memory.content.length <= 500
         );
 }
 
@@ -417,8 +510,6 @@ app.get("/api/history", async (req, res) =>
 
         if (!validateSessionId(sessionId))
         {
-            console.error("[HISTORY ERROR] Invalid session ID");
-
             return res.status(400).json({
                 success: false,
                 error: "Invalid session ID."
@@ -460,8 +551,6 @@ app.delete("/api/history", async (req, res) =>
 
         if (!validateSessionId(sessionId))
         {
-            console.error("[CLEAR ERROR] Invalid session ID");
-
             return res.status(400).json({
                 success: false,
                 error: "Invalid session ID."
@@ -493,16 +582,10 @@ app.post("/api/chat", async (req, res) =>
 {
     try
     {
-        // Frontend sends { sessionId, text }
         const { sessionId, text } = req.body || {};
 
         if (!validateSessionId(sessionId))
         {
-            console.error(
-                "[CHAT VALIDATION ERROR] Invalid sessionId:",
-                sessionId
-            );
-
             return res.status(400).json({
                 success: false,
                 error: "Invalid session ID."
@@ -515,18 +598,19 @@ app.post("/api/chat", async (req, res) =>
             text.length > 4000
         )
         {
-            console.error("[CHAT VALIDATION ERROR] Invalid message text");
-
             return res.status(400).json({
                 success: false,
                 error: "Enter a message (maximum 4000 characters)."
             });
         }
 
-        console.log("[CHAT] Valid request for session:", sessionId);
-        console.log("[CHAT] User message:", text.trim().slice(0, 200));
+        const userText = text.trim();
 
-        // Update or create user
+        console.log("[CHAT] Valid request for session:", sessionId);
+        console.log("[CHAT] User message:", userText.slice(0, 200));
+
+        // Create or update user
+
         await User.findOneAndUpdate(
             { sessionId },
             {
@@ -544,6 +628,7 @@ app.post("/api/chat", async (req, res) =>
         );
 
         // Load conversation
+
         let conversation = await Conversation.findOne({ sessionId });
 
         if (!conversation)
@@ -556,7 +641,7 @@ app.post("/api/chat", async (req, res) =>
 
         conversation.messages.push({
             role: "user",
-            text: text.trim()
+            text: userText
         });
 
         conversation.messages =
@@ -565,6 +650,7 @@ app.post("/api/chat", async (req, res) =>
         await conversation.save();
 
         // Prepare Gemini conversation
+
         const recentMessages = conversation.messages
             .slice(-20)
             .map(message => ({
@@ -578,7 +664,8 @@ app.post("/api/chat", async (req, res) =>
                 ]
             }));
 
-        // Retrieve memories
+        // Retrieve long-term memories
+
         const memories = await Memory
             .find({ sessionId })
             .sort({ createdAt: -1 })
@@ -589,8 +676,9 @@ app.post("/api/chat", async (req, res) =>
             ? memories.map(memory => `- ${memory.content}`).join("\n")
             : "No saved long-term memories yet.";
 
-        // Retrieve romantic dialogue examples
-        const examples = retrieveDialogueExamples(text);
+        // Retrieve relevant romantic dialogue examples
+
+        const examples = retrieveDialogueExamples(userText);
 
         const dialogueContext = examples.length
             ? examples.map(example =>
@@ -608,7 +696,7 @@ ${dialogueContext}
 `;
 
         // ==================================
-        // GEMINI API CALL
+        // GEMINI STRUCTURED OUTPUT
         // ==================================
 
         console.log(`[GEMINI] Sending request to model: ${MODEL}`);
@@ -617,16 +705,30 @@ ${dialogueContext}
             model: MODEL,
             contents: recentMessages,
             config: {
-                systemInstruction: dynamicInstruction,
+                systemInstruction: `${dynamicInstruction}
+
+STRICT STRUCTURED OUTPUT CONTRACT:
+- Return exactly one JSON object matching the supplied response schema.
+- Do not return plain conversational text outside the JSON object.
+- Do not use Markdown, explanations, or code fences.
+- Include every required top-level field:
+  reply, emotion, romantic_intensity, scene, voice, memory_candidates.
+- Use only the allowed enum values.
+- Every scene_id must be one of the supplied SCENE_ENGINE scene IDs.
+- Every memory candidate must contain category, key, value and confidence.
+- Never invent personal memories.
+- If no safe, explicit memory is available, return an empty memory_candidates array.
+`,
                 responseMimeType: "application/json",
-                temperature: 0.85,
-                maxOutputTokens: 1500
+                responseJsonSchema: geminiResponseSchema,
+                temperature: 0.55,
+                maxOutputTokens: 2000
             }
         });
 
         if (!response.text)
         {
-            console.error("[GEMINI ERROR] Empty response:", response);
+            console.error("[GEMINI ERROR] Empty response.");
 
             throw new Error("Gemini returned an empty response.");
         }
@@ -650,14 +752,11 @@ ${dialogueContext}
                 parseError.message
             );
 
-            console.error(
-                "[GEMINI RAW RESPONSE]",
-                response.text.slice(0, 2000)
-            );
+            // Do not log private conversation content.
 
             return res.status(502).json({
                 success: false,
-                error: "Gemini returned invalid JSON."
+                error: "Aanya could not format the response. Please try again."
             });
         }
 
@@ -681,6 +780,10 @@ ${dialogueContext}
         }
 
         result.scene.transition = selectedScene.transition;
+
+        // ==================================
+        // APPLY EMOTIONAL SAFETY
+        // ==================================
 
         result = applySafetyRules(result);
 
@@ -734,7 +837,9 @@ ${dialogueContext}
             {
                 await Memory.create({
                     sessionId,
-                    ...memory
+                    content: memory.content,
+                    category: memory.category,
+                    source: memory.source
                 });
             }
         }
@@ -758,17 +863,11 @@ ${dialogueContext}
             console.error("HTTP status:", error.status);
         }
 
-        if (error.response)
-        {
-            console.error("API response:", error.response);
-        }
-
         console.error("==========================================\n");
 
         return res.status(500).json({
             success: false,
-            error: error.message ||
-                "Unable to generate response. Check the server terminal."
+            error: "Aanya is temporarily unavailable. Please try again."
         });
     }
 });
